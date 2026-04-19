@@ -72,6 +72,22 @@ def test_item_persiste_no_banco(db):
     Assert: Verifique se o item está na lista e se os dados estão corretos.
     """
     # TODO: Implementar
+
+    # Arrange
+    nome_produto = "Monitor Ultrawide"
+    preco_produto = 1500.00
+    quantidade = 1
+    adicionar_item(db, nome_produto, preco_produto, quantidade)
+    
+    # Act
+    itens = listar_itens(db)
+    
+    # Assert
+    assert len(itens) == 1
+    assert itens[0]["nome"] == nome_produto
+    assert itens[0]["preco"] == preco_produto
+    assert itens[0]["quantidade"] == quantidade
+
     pass
 
 def test_multiplos_itens_persistem(db):
@@ -81,6 +97,18 @@ def test_multiplos_itens_persistem(db):
     Assert: exatamente 3 itens retornados
     """
     # TODO: Implementar
+
+# Arrange
+    adicionar_item(db, "Mouse", 150.00, 2)
+    adicionar_item(db, "Teclado", 300.00, 1)
+    adicionar_item(db, "Headset", 250.00, 1)
+    
+    # Act
+    itens = listar_itens(db)
+    
+    # Assert
+    assert len(itens) == 3
+
     pass
 
 def test_preco_negativo_lanca_value_error(db):
@@ -89,6 +117,15 @@ def test_preco_negativo_lanca_value_error(db):
     Dica: use pytest.raises(ValueError)
     """
     # TODO: Implementar
+
+    # Arrange
+    nome_produto = "Produto Inválido"
+    preco_negativo = -50.00
+    
+    # Act & Assert
+    with pytest.raises(ValueError, match="Preço não pode ser negativo"):
+        adicionar_item(db, nome_produto, preco_negativo, 1)
+
     pass
 
 
@@ -102,6 +139,15 @@ def test_carrinho_vazio_retorna_zero(db):
     Act + Assert: calcular_total retorna 0.0
     """
     # TODO: Implementar
+
+    # Arrange (Banco já vem vazio da fixture)
+    
+    # Act
+    total = calcular_total(db)
+    
+    # Assert
+    assert total == 0.0
+
     pass
 
 def test_total_considera_quantidade(db):
@@ -110,6 +156,16 @@ def test_total_considera_quantidade(db):
     Assert: total == 150.0  (preco × quantidade)
     """
     # TODO: Implementar
+
+    # Arrange
+    adicionar_item(db, "Cabo USB", 50.00, 3)
+    
+    # Act
+    total = calcular_total(db)
+    
+    # Assert
+    assert total == 150.0
+
     pass
 
 def test_total_multiplos_itens(db):
@@ -118,6 +174,18 @@ def test_total_multiplos_itens(db):
     Assert: total == soma correta
     """
     # TODO: Implementar
+
+    # Arrange
+    adicionar_item(db, "Item A", 10.00, 2) # Subtotal: 20.00
+    adicionar_item(db, "Item B", 50.00, 1) # Subtotal: 50.00
+    adicionar_item(db, "Item C", 5.00,  4) # Subtotal: 20.00
+    
+    # Act
+    total = calcular_total(db)
+    
+    # Assert
+    assert total == 90.0
+
     pass
 
 
@@ -132,6 +200,20 @@ def test_limpar_remove_todos_os_itens(db):
     Assert: listar_itens retorna [] e total retorna 0.0
     """
     # TODO: Implementar
+
+    # Arrange
+    adicionar_item(db, "Placa Mãe", 800.00, 1)
+    adicionar_item(db, "Memória RAM", 300.00, 2)
+    
+    # Act
+    limpar_carrinho(db)
+    itens_restantes = listar_itens(db)
+    total_restante = calcular_total(db)
+    
+    # Assert
+    assert itens_restantes == []
+    assert total_restante == 0.0
+
     pass
 
 def test_pode_adicionar_apos_limpar(db):
@@ -140,4 +222,18 @@ def test_pode_adicionar_apos_limpar(db):
     Assert: somente o último item existe
     """
     # TODO: Implementar
+
+    # Arrange
+    adicionar_item(db, "SSD 1TB", 400.00, 1)
+    limpar_carrinho(db)
+    
+    # Act
+    novo_item_nome = "Processador"
+    adicionar_item(db, novo_item_nome, 1200.00, 1)
+    itens = listar_itens(db)
+    
+    # Assert
+    assert len(itens) == 1
+    assert itens[0]["nome"] == novo_item_nome
+
     pass
